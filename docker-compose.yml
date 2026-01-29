@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: template_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      PORT: "8000"
+      CORS_ORIGINS: "*"
+      TEMPLATE_STORE_DIR: "template_store"
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/template_db?schema=public"
+    ports:
+      - "8000:8000"
+    volumes:
+      - template_store:/app/template_store
+
+volumes:
+  db_data:
+  template_store:
